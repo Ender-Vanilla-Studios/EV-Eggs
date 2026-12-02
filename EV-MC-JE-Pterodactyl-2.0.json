@@ -20,7 +20,7 @@
         "Java 8": "ghcr.io\/pterodactyl\/yolks:java_8"
     },
     "file_denylist": [],
-    "startup": "java -Xms{{MIN_MEMORY}} -Xmx{{SERVER_MEMORY}}M {{EXTRA_JVM_FLAGS}} -jar {{SERVER_JARFILE}} nogui",
+    "startup": "java -Xms{{MIN_MEMORY}} -XX:MaxRAMPercentage={{MAX_RAM_PERCENT}} {{EXTRA_JVM_FLAGS}} -jar {{SERVER_JARFILE}} nogui",
     "config": {
         "files": "{\r\n    \"server.properties\": {\r\n        \"parser\": \"properties\",\r\n        \"find\": {\r\n            \"server-ip\": \"0.0.0.0\",\r\n            \"server-port\": \"{{server.build.default.port}}\",\r\n            \"query.port\": \"{{server.build.default.port}}\"\r\n        }\r\n    }\r\n}",
         "startup": "{\r\n    \"done\": \")! For help, type \"\r\n}",
@@ -56,6 +56,17 @@
             "rules": "required|string|in:128M,256M,512M,1024M,2048M,4096M,8192M",
             "field_type": "text",
             "sort": 2
+        },
+        {
+            "name": "Максимальный объём ОЗУ (%)",
+            "description": "Процент от выделенной памяти контейнера для Java (-XX:MaxRAMPercentage).",
+            "env_variable": "MAX_RAM_PERCENT",
+            "default_value": "85.0",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|in:70.0,75.0,80.0,85.0,90.0,95.0,100.0",
+            "field_type": "text",
+            "sort": 3
         },
         {
             "name": "Дополнительные аргументы Java",
