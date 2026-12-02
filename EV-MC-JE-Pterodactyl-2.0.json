@@ -1,0 +1,72 @@
+{
+    "_comment": "DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY PTERODACTYL PANEL - PTERODACTYL.IO",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": null
+    },
+    "exported_at": "2001-01-01T01:01:01+01:00",
+    "name": "EV-MC-JE",
+    "author": "ender-vanilla@proton.me",
+    "description": "EV Egg panel",
+    "features": [
+        "eula",
+        "java_version",
+        "pid_limit"
+    ],
+    "docker_images": {
+        "Java 25": "ghcr.io\/pterodactyl\/yolks:java_25",
+        "Java 21": "ghcr.io\/pterodactyl\/yolks:java_21",
+        "Java 17": "ghcr.io\/pterodactyl\/yolks:java_17",
+        "Java 8": "ghcr.io\/pterodactyl\/yolks:java_8"
+    },
+    "file_denylist": [],
+    "startup": "java -Xms{{MIN_MEMORY}} -Xmx{{SERVER_MEMORY}}M {{EXTRA_JVM_FLAGS}} -jar {{SERVER_JARFILE}} nogui",
+    "config": {
+        "files": "{\r\n    \"server.properties\": {\r\n        \"parser\": \"properties\",\r\n        \"find\": {\r\n            \"server-ip\": \"0.0.0.0\",\r\n            \"server-port\": \"{{server.build.default.port}}\",\r\n            \"query.port\": \"{{server.build.default.port}}\"\r\n        }\r\n    }\r\n}",
+        "startup": "{\r\n    \"done\": \")! For help, type \"\r\n}",
+        "logs": "{}",
+        "stop": "stop"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/ash\nmkdir -p /mnt/server\necho \"Done\"",
+            "container": "ghcr.io/pterodactyl/installers:alpine",
+            "entrypoint": "ash"
+        }
+    },
+    "variables": [
+        {
+            "name": "Server Jar File",
+            "description": "Имя файла ядра (обязательно с .jar на конце, например server.jar).",
+            "env_variable": "SERVER_JARFILE",
+            "default_value": "server.jar",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|regex:/^([\\w\\d._-]+)(\\.jar)$/",
+            "field_type": "text",
+            "sort": 1
+        },
+        {
+            "name": "Стартовый объём ОЗУ (МБ)",
+            "description": "Начальный объём выделяемой оперативной памяти для Java (-Xms).",
+            "env_variable": "MIN_MEMORY",
+            "default_value": "512M",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|in:128M,256M,512M,1024M,2048M,4096M,8192M",
+            "field_type": "text",
+            "sort": 2
+        },
+        {
+            "name": "Дополнительные аргументы Java",
+            "description": "Свои JVM-флаги (необязательно, если пусто — ничего не добавляется).",
+            "env_variable": "EXTRA_JVM_FLAGS",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string",
+            "field_type": "text",
+            "sort": 6
+        }
+    ]
+}
