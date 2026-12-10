@@ -1,0 +1,43 @@
+{
+    "_comment": "DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY PTERODACTYL PANEL - PTERODACTYL.IO",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": null
+    },
+    "exported_at": "2026-12-10T11:02:10+00:00",
+    "name": "Playit.gg Agent by EV",
+    "author": "ender-vanilla@proton.me",
+    "description": "\u041e\u0444\u0438\u0446\u0438\u0430\u043b\u044c\u043d\u044b\u0439 Playit.gg Agent \u0434\u043b\u044f Pterodactyl. \u0410\u0432\u0442\u043e\u043c\u0430\u0442\u0438\u0447\u0435\u0441\u043a\u0430\u044f \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043a\u0430 \u043f\u043e\u0441\u043b\u0435\u0434\u043d\u0435\u0433\u043e Linux daemon, \u043f\u043e\u0434\u0434\u0435\u0440\u0436\u043a\u0430 AMD64 \u0438 ARM64, \u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u0438\u0435 TLS-\u0441\u0435\u0440\u0442\u0438\u0444\u0438\u043a\u0430\u0442\u043e\u0432.",
+    "features": null,
+    "tags": [],
+    "docker_images": {
+        "Debian": "ghcr.io\/ptero-eggs\/yolks:debian"
+    },
+    "file_denylist": [],
+    "startup": "mkdir -p \/home\/container\/certs && exec .\/playitd --secret '${SECRET_KEY}' --platform-docker --cert-dir \/home\/container\/certs --socket-path \/home\/container\/playit.sock",
+    "config": {
+        "files": "{}",
+        "startup": "{\r\n    \"done\": \"Starting playitd\"\r\n}",
+        "logs": "{}",
+        "stop": "^C"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!\/bin\/bash\nset -euo pipefail\n\ncd \/mnt\/server\n\napt_arch=\"$(dpkg --print-architecture)\"\n\ncase \"$apt_arch\" in\n    amd64)\n        ARCH=\"amd64\"\n        ;;\n    arm64)\n        ARCH=\"aarch64\"\n        ;;\n    armhf)\n        ARCH=\"armv7\"\n        ;;\n    i386)\n        ARCH=\"i686\"\n        ;;\n    *)\n        echo \"ERROR: Unsupported architecture: $apt_arch\"\n        exit 1\n        ;;\nesac\n\nDOWNLOAD_URL=\"https:\/\/github.com\/playit-cloud\/playit-agent\/releases\/latest\/download\/playit-linux-${ARCH}\"\n\nif ! command -v curl >\/dev\/null 2>&1; then\n    echo \"ERROR: curl is not installed in the installation container.\"\n    exit 1\nfi\n\necho \"========================================\"\necho \"       PLAYIT.GG INSTALLER\"\necho \"========================================\"\necho \"Architecture: $ARCH\"\necho \"Downloading official Playit daemon...\"\n\ncurl -fSL --retry 3 --retry-delay 2 \"$DOWNLOAD_URL\" -o playitd\n\nif [ ! -s playitd ]; then\n    echo \"ERROR: Downloaded binary is empty.\"\n    exit 1\nfi\n\nchmod 755 playitd\n\nmkdir -p certs\nchmod 700 certs\n\nif [ ! -x playitd ]; then\n    echo \"ERROR: Playit daemon is not executable.\"\n    exit 1\nfi\n\necho \"========================================\"\necho \"       INSTALLATION COMPLETE\"\necho \"========================================\"\necho \"Binary: \/home\/container\/playitd\"\necho \"Certificates: \/home\/container\/certs\"\necho \"Architecture: $ARCH\"\necho \"========================================\"",
+            "container": "ghcr.io\/ptero-eggs\/yolks:debian",
+            "entrypoint": "bash"
+        }
+    },
+    "variables": [
+        {
+            "name": "Secret Key",
+            "description": "Agent Secret Key \u0438\u0437 \u043b\u0438\u0447\u043d\u043e\u0433\u043e \u043a\u0430\u0431\u0438\u043d\u0435\u0442\u0430 Playit.gg.",
+            "env_variable": "SECRET_KEY",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:128",
+            "field_type": "text"
+        }
+    ]
+}
