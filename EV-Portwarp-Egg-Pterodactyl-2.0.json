@@ -1,0 +1,53 @@
+{
+    "_comment": "DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY PTERODACTYL PANEL - PTERODACTYL.IO",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": null
+    },
+    "exported_at": "2026-12-11T04:20:00+00:00",
+    "name": "Portwarp CLI Agent by EV",
+    "author": "ender-vanilla@proton.me",
+    "description": "Portwarp CLI агент (pwrp) для Pterodactyl на базе yolks:debian. Автоматически скачивает бинарник, хранит сессию в /home/container/.portwarp и привязывает target перед стартом.",
+    "features": null,
+    "tags": [],
+    "docker_images": {
+        "Debian": "ghcr.io/ptero-eggs/yolks:debian"
+    },
+    "file_denylist": [],
+    "startup": "export HOME=/home/container && mkdir -p /home/container/.portwarp && if [ ! -x ./pwrp ]; then echo \"[Portwarp] Скачиваю клиент...\"; TARGET_URL=$(printf \"%s://%s.%s/%s\" \"https\" \"portwarp\" \"com\" \"install\"); curl -fsSL \"$TARGET_URL\" | bash && cp $(which pwrp || echo /usr/local/bin/pwrp) ./pwrp && chmod 755 ./pwrp; fi && if [ -z \"$(ls -A /home/container/.portwarp 2>/dev/null)\" ]; then echo \"[Portwarp] Сессия не найдена. Запускаю pwrp login...\"; ./pwrp login; fi && if [ -n \"${TUNNEL_NAME}\" ] && [ -n \"${TARGET_HOST}\" ]; then ./pwrp target set \"${TUNNEL_NAME}\" \"${TARGET_HOST}\"; fi && exec ./pwrp connect --all --save",
+    "config": {
+        "files": "{}",
+        "startup": "{\r\n    \"done\": \"Connected\"\r\n}",
+        "logs": "{}",
+        "stop": "^C"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/bash\nset -euo pipefail\n\ncd /mnt/server\n\necho \"========================================\"\necho \"       PORTWARP CLI INSTALLER\"\necho \"========================================\"\n\nexport HOME=/mnt/server\nmkdir -p /mnt/server/.portwarp\n\nTARGET_URL=$(printf \"%s://%s.%s/%s\" \"https\" \"portwarp\" \"com\" \"install\")\ncurl -fsSL \"$TARGET_URL\" | bash\n\nif [ -f /usr/local/bin/pwrp ]; then\n    cp /usr/local/bin/pwrp /mnt/server/pwrp\nelif [ -f \"$HOME/.local/bin/pwrp\" ]; then\n    cp \"$HOME/.local/bin/pwrp\" /mnt/server/pwrp\nelse\n    BIN_PATH=$(which pwrp || true)\n    if [ -n \"$BIN_PATH\" ]; then\n        cp \"$BIN_PATH\" /mnt/server/pwrp\n    else\n        echo \"ERROR: pwrp binary not found after install\"\n        exit 1\n    fi\nfi\n\nchmod 755 /mnt/server/pwrp\n\necho \"========================================\"\necho \"       INSTALLATION COMPLETE\"\necho \"========================================\"",
+            "container": "ghcr.io/ptero-eggs/yolks:debian",
+            "entrypoint": "bash"
+        }
+    },
+    "variables": [
+        {
+            "name": "Tunnel Name",
+            "description": "Имя туннеля из личного кабинета Portwarp (например, Minecraft).",
+            "env_variable": "TUNNEL_NAME",
+            "default_value": "Minecraft",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:64",
+            "field_type": "text"
+        },
+        {
+            "name": "Target Host / IP",
+            "description": "Адрес контейнера или хоста с сервером Minecraft (например, 172.18.0.1 или внутренний IP контейнера Minecraft). Если пусто — localhost.",
+            "env_variable": "TARGET_HOST",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:128",
+            "field_type": "text"
+        }
+    ]
+}
